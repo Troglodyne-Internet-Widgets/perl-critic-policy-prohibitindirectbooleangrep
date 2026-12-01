@@ -100,24 +100,16 @@ Whether the value of a block is a `grep`: the value of a `return` anywhere in
 it, or its last statement.  Not a `return` inside an inner sub, which returns
 from that sub.
 
-### packages\_in
-
-The `package` statements of a document, in order, for `package_at`.  A
-document is searched once, and not once for each element.
-
-### package\_at
-
-```perl
-my $package = package_at( $elem, packages_in($ppi) );
-```
-
-The package that an element is in: that of the block of a `package NAME { }`
-around it, or else that of the last `package NAME;` before it, or `main`.
-
 ### is\_call
 
 Whether a word is a call of a sub by that name, and not a method, a hash key,
 the left of a fat comma, or the name in a sub statement.
+
+### tested\_by\_modifier
+
+Whether the call, at index `$at` of the parts of its statement, is the
+condition of a postfix modifier, or on the left of logical operators that make
+up the condition.  `$before` is the part just before the call.
 
 ### use\_of
 
@@ -127,7 +119,7 @@ How the caller uses the result of a call: `truth`, `first`, or nothing.
 # BUGS
 
 Please report any bugs or feature requests on the bugtracker website
-[https://github.com/teodesian/perl-critic-policy-prohibitindirectbooleangrep/issues](https://github.com/teodesian/perl-critic-policy-prohibitindirectbooleangrep/issues)
+[https://github.com/Troglodyne-Internet-Widgets/perl-critic-policy-prohibitindirectbooleangrep/issues](https://github.com/Troglodyne-Internet-Widgets/perl-critic-policy-prohibitindirectbooleangrep/issues)
 
 When submitting a bug or request, please include a test-file or a
 patch to an existing test-file that illustrates the bug or desired
@@ -138,6 +130,11 @@ feature.
 Current Maintainers:
 
 - George S. Baugh <george@troglodyne.net>
+
+# CONTRIBUTORS
+
+- troglodyne-bot <troglodyne-bot@users.noreply.github.com>
+- troglodyne-robot <trogbot@troglodyne.net>
 
 # COPYRIGHT AND LICENSE
 
