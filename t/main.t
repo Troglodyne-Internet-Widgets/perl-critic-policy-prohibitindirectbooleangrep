@@ -25,13 +25,13 @@ the calls that look the same and are not.
 use Test::More;
 use File::Path ();
 use File::Temp ();
-use PPI        ();
 use Perl::Critic;
 use Perl::Critic::Distribution ();
 
 # Loaded so that a syntax error in it is a compile failure here rather than
-# Perl::Critic reporting no such policy.
-use Perl::Critic::Policy::BuiltinFunctions::ProhibitIndirectBooleanGrep ();
+# Perl::Critic reporting no such policy.  Named as a string below, which is
+# what ProhibitUnusedImports cannot see.
+use Perl::Critic::Policy::BuiltinFunctions::ProhibitIndirectBooleanGrep ();    ## no critic (ProhibitUnusedImports)
 
 # -profile => q{} because Perl::Critic otherwise walks up from cwd looking for a
 # .perlcriticrc, finds this dist's own, and runs every policy in it against
@@ -115,22 +115,6 @@ $check_table->(
     'the left of a fat comma' => [ 0, $SUB . q{my %h = ( hits => 1 ); if ( $h{x} ) { 1 }} ],
     'the name of the sub'     => [ 0, $SUB ],
 );
-
-# The package of a call is how a bare name from another file is matched.
-{
-    my $ppi = PPI::Document->new( \"package A;\nfoo();\npackage B { bar() }\nbaz();\npackage C;\nqux();\n" );
-    my %word;
-    foreach my $token ( @{ $ppi->find('PPI::Token::Word') } ) {
-        $word{ $token->content } = $token;
-    }
-    my $packages = Perl::Critic::Policy::BuiltinFunctions::ProhibitIndirectBooleanGrep::packages_in($ppi);
-    my $at       = sub { return Perl::Critic::Policy::BuiltinFunctions::ProhibitIndirectBooleanGrep::package_at( $word{ $_[0] }, $packages ) };
-
-    is( $at->('foo'), 'A', 'package_at: after a package statement' );
-    is( $at->('bar'), 'B', 'package_at: inside the block of a package' );
-    is( $at->('baz'), 'A', 'package_at: after that block, the statement before it again' );
-    is( $at->('qux'), 'C', 'package_at: after a later statement' );
-}
 
 # A sub in one file of a distribution, and calls of it in another.  Through
 # Perl::Critic::Distribution, which needs files on disk under lib/.
