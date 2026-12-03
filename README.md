@@ -65,13 +65,43 @@ This Policy is not configurable except for the standard options.
 
 ### supported\_parameters
 
+None but the standard options.
+
+Returns an empty list of HashRefs.
+
+```perl
+my @parameters = $policy->supported_parameters;
+```
+
 ### default\_severity
 
+Low: the `grep` reads more of the list than it must, but its answer is right.
+
+Returns Int, the `$SEVERITY_LOW` of [Perl::Critic::Utils](https://metacpan.org/pod/Perl%3A%3ACritic%3A%3AUtils).
+
+```perl
+my $severity = $policy->default_severity;
+```
+
 ### default\_themes
+
+`performance`.
+
+Returns a list of strings, the names of the themes.
+
+```perl
+my @themes = $policy->default_themes;
+```
 
 ### applies\_to
 
 The whole document, because a call can come before the sub that it calls.
+
+Returns Str, the class `PPI::Document`.
+
+```perl
+my $class = $policy->applies_to;
+```
 
 ### initialize\_if\_enabled
 
@@ -79,7 +109,24 @@ Registers what this policy needs from each file of a distribution with
 [Perl::Critic::Distribution](https://metacpan.org/pod/Perl%3A%3ACritic%3A%3ADistribution): the package subs whose value is a `grep`.  A
 lexical sub is left out, because no other file can call it.
 
+Returns 1, from `initialize_if_enabled` of [Perl::Critic::Policy](https://metacpan.org/pod/Perl%3A%3ACritic%3A%3APolicy), so that
+the policy runs.
+
+```perl
+my $enabled = $policy->initialize_if_enabled($config);
+```
+
 ### violates
+
+One violation for each call of a sub whose value is a `grep`, where the caller
+uses only its truth or its first element.
+
+Returns a list of Perl::Critic::Violation objects, one for each such call in
+the document.
+
+```perl
+my @violations = $policy->violates( $doc, $doc );
+```
 
 ## FUNCTIONS
 
@@ -94,16 +141,31 @@ my @found = grep_subs_in( $ppi, packages_in($ppi) );
 Each sub of a document whose value is a `grep`, as a pair of its statement
 and its full name.  A sub that asks `wantarray` is not one.
 
+Returns a list of ArrayRefs, each of the PPI::Statement::Sub object and the
+full name of the sub as a string.
+
 ### returns\_grep
 
 Whether the value of a block is a `grep`: the value of a `return` anywhere in
 it, or its last statement.  Not a `return` inside an inner sub, which returns
 from that sub.
 
+Returns a true value when it is, and a false one otherwise.
+
+```perl
+my $returns = returns_grep( $sub->block );
+```
+
 ### is\_call
 
 Whether a word is a call of a sub by that name, and not a method, a hash key,
 the left of a fat comma, or the name in a sub statement.
+
+Returns 1 when the word is a call, and 0 otherwise.
+
+```perl
+my $call = is_call($word);
+```
 
 ### tested\_by\_modifier
 
@@ -111,10 +173,23 @@ Whether the call, at index `$at` of the parts of its statement, is the
 condition of a postfix modifier, or on the left of logical operators that make
 up the condition.  `$before` is the part just before the call.
 
+Returns 1 when it is, and 0 otherwise.
+
+```perl
+my $tested = tested_by_modifier( \@parts, $at, $before );
+```
+
 ### use\_of
 
 How the caller uses the result of a call: `truth`, `first`, or nothing.
 ["Truth"](#truth) says when a call is tested for truth.
+
+Returns Str, `truth` or `first`, or an empty list when the caller uses the
+whole result.
+
+```perl
+my $use = use_of($word);
+```
 
 # BUGS
 
