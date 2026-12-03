@@ -89,26 +89,62 @@ my $bare_name = sub {
 
 =head3 supported_parameters
 
+None but the standard options.
+
+Returns an empty list of HashRefs.
+
+    my @parameters = $policy->supported_parameters;
+
+=cut
+
+sub supported_parameters { return () }
+
 =head3 default_severity
 
+Low: the C<grep> reads more of the list than it must, but its answer is right.
+
+Returns Int, the C<$SEVERITY_LOW> of L<Perl::Critic::Utils>.
+
+    my $severity = $policy->default_severity;
+
+=cut
+
+sub default_severity { return $SEVERITY_LOW }
+
 =head3 default_themes
+
+C<performance>.
+
+Returns a list of strings, the names of the themes.
+
+    my @themes = $policy->default_themes;
+
+=cut
+
+sub default_themes { return qw{ performance } }
 
 =head3 applies_to
 
 The whole document, because a call can come before the sub that it calls.
 
+Returns Str, the class C<PPI::Document>.
+
+    my $class = $policy->applies_to;
+
 =cut
 
-sub supported_parameters { return () }
-sub default_severity     { return $SEVERITY_LOW }
-sub default_themes       { return qw{ performance } }
-sub applies_to           { return 'PPI::Document' }
+sub applies_to { return 'PPI::Document' }
 
 =head3 initialize_if_enabled
 
 Registers what this policy needs from each file of a distribution with
 L<Perl::Critic::Distribution>: the package subs whose value is a C<grep>.  A
 lexical sub is left out, because no other file can call it.
+
+Returns 1, from C<initialize_if_enabled> of L<Perl::Critic::Policy>, so that
+the policy runs.
+
+    my $enabled = $policy->initialize_if_enabled($config);
 
 =cut
 
@@ -131,6 +167,14 @@ sub initialize_if_enabled {
 }
 
 =head3 violates
+
+One violation for each call of a sub whose value is a C<grep>, where the caller
+uses only its truth or its first element.
+
+Returns a list of Perl::Critic::Violation objects, one for each such call in
+the document.
+
+    my @violations = $policy->violates( $doc, $doc );
 
 =cut
 
@@ -188,6 +232,9 @@ The steps of C<violates>, for its tests.
 Each sub of a document whose value is a C<grep>, as a pair of its statement
 and its full name.  A sub that asks C<wantarray> is not one.
 
+Returns a list of ArrayRefs, each of the PPI::Statement::Sub object and the
+full name of the sub as a string.
+
 =cut
 
 sub grep_subs_in {
@@ -210,6 +257,10 @@ sub grep_subs_in {
 Whether the value of a block is a C<grep>: the value of a C<return> anywhere in
 it, or its last statement.  Not a C<return> inside an inner sub, which returns
 from that sub.
+
+Returns a true value when it is, and a false one otherwise.
+
+    my $returns = returns_grep( $sub->block );
 
 =cut
 
@@ -244,6 +295,10 @@ sub returns_grep {
 Whether a word is a call of a sub by that name, and not a method, a hash key,
 the left of a fat comma, or the name in a sub statement.
 
+Returns 1 when the word is a call, and 0 otherwise.
+
+    my $call = is_call($word);
+
 =cut
 
 sub is_call {
@@ -264,6 +319,10 @@ sub is_call {
 Whether the call, at index C<$at> of the parts of its statement, is the
 condition of a postfix modifier, or on the left of logical operators that make
 up the condition.  C<$before> is the part just before the call.
+
+Returns 1 when it is, and 0 otherwise.
+
+    my $tested = tested_by_modifier( \@parts, $at, $before );
 
 =cut
 
@@ -289,6 +348,11 @@ sub tested_by_modifier {
 
 How the caller uses the result of a call: C<truth>, C<first>, or nothing.
 L</Truth> says when a call is tested for truth.
+
+Returns Str, C<truth> or C<first>, or an empty list when the caller uses the
+whole result.
+
+    my $use = use_of($word);
 
 =cut
 
